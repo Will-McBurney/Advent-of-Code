@@ -1,15 +1,17 @@
-const val year: Int = 23
+const val year: Int = 26
 const val day: Int = 1
-
 
 
 fun main() {
     val printer = AoCResultPrinter(year, day)
 
-    //Setup
+    // Read file
     val inputFilename = "test_input.txt"
     val lines = Reader.getLines(year, day, inputFilename)
-
+    printer.endFileRead()
+    
+    // Setup
+    
     printer.endSetup()
 
     //Do Part 1
