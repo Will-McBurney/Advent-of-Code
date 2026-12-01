@@ -27,6 +27,7 @@ fun main() {
     val largestThree = IntArray(3){1000} // sorted descending
     for (i in frequencies.indices) {
         if (frequencies[i] <= 0) continue
+        // unrolled loop is more efficient for a list of this size
         if (frequencies[i] > frequencies[largestThree[0]]) {
             largestThree[2] = largestThree[1]
             largestThree[1] = largestThree[0]
