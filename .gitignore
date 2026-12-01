@@ -1,6 +1,8 @@
 
 ## AOC Inputs
 src/main/resources/*/*/*.txt
+**/input.txt
+**/test_input.txt
 
 
 .gradle

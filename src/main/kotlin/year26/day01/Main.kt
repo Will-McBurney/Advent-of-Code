@@ -1,7 +1,8 @@
 package year26.day01
 
 import AoCResultPrinter
-import Reader
+import java.io.File
+import java.util.*
 
 const val year: Int = 26
 const val day: Int = 1
@@ -12,17 +13,20 @@ fun main() {
     val printer = AoCResultPrinter(year, day)
 
     //Setup
-    val inputFilename = "test_input.txt"
-    val lines = Reader.getLines(year, day, inputFilename)
-    val ids = lines.map { it.toInt() }
+    val inputFilename = "input.txt"
+    val scanner = Scanner(File(inputFilename))
+    val ids = mutableListOf<Int>()
+    while(scanner.hasNextInt()) {
+        ids.add(scanner.nextInt())
+    }
     
     // assumes all ids are 0-999 inclusive
+    printer.endSetup()
+    
     val frequencies = IntArray(1001)
     frequencies[1000] = -1 // used as a sentinel value
     ids.forEach { frequencies[it]++ }
     
-    printer.endSetup()
-
     //Do Part 1
     val largestThree = IntArray(3){1000} // sorted descending
     for (i in frequencies.indices) {
