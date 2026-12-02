@@ -63,7 +63,6 @@ fun getPart1Result(grid: Grid<Char>, startingPoint: GridCoordinate): Int {
                 stack.push(c)
             }
     }
-    
     return splitCount
 }
 

@@ -185,22 +185,6 @@ fun getPart2Result(redTiles: List<Pair<Long, Long>>): Long {
         .max().asLong
 
     return maxSize;
-    
-//    var largestBox = 0L
-//    for (i in 0 ..< redTiles.lastIndex) {
-//        for (j in i+1 .. redTiles.lastIndex) {
-//            val boxSize = boxSize(redTiles[i], redTiles[j])
-//            if (boxSize > largestBox &&
-//                isInteriorRectangle(
-//                    redTiles[i],
-//                    redTiles[j],
-//                    filledRanges
-//                )) {
-//                largestBox = boxSize
-//            }
-//        }
-//    }
-//    return largestBox
 }
 
 private fun printGrid(
