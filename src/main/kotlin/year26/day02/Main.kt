@@ -13,12 +13,20 @@ fun main() {
     // Read file
     val inputFilename = "input.txt"
     val reader = FastReader(File(inputFilename).inputStream())
-    val instructions = mutableListOf<Char>()
+    val instructions = mutableListOf<Int>()
     while (reader.hasNext()) {
-        instructions.add(reader.nextChar())
+        instructions.add(
+            when(reader.nextChar()) {
+                'r' -> 0
+                'o' -> 1
+                'y' -> 2
+                'g' -> 3
+                'b' -> 4
+                'v' -> 5
+                else -> throw IllegalStateException("Unexpected character")
+            }
+        )
     }
-    printer.endFileRead()
-
     printer.endSetup()
 
     //Do Part 1
@@ -33,41 +41,33 @@ fun main() {
     printer.printResults(part1Result, part2Result)
 }
 
-val letterToInt: Map<Char, Int> = mapOf(
-    'r' to 0,
-    'o' to 1,
-    'y' to 2,
-    'g' to 3,
-    'b' to 4,
-    'v' to 5
-)
-
-fun getPart1Result(instructions: List<Char>): Int {
+fun getPart1Result(instructions: List<Int>): Int {
     var distance = 0
     var currentPosition = 0
-    for (instruction in instructions) {
-        val nextPosition = letterToInt[instruction]!!
+    for (nextPosition in instructions) {
         distance += distance(currentPosition, nextPosition)
         currentPosition = nextPosition
     }
     return distance
 }
 
-fun getPart2Result(instructions: MutableList<Char>): Int {
-    val greedyOrder = listOf('r', 'v', 'b', 'g', 'y', 'o')
-    val frequencies = instructions.groupingBy { it }.eachCount()
+fun getPart2Result(instructions: List<Int>): Int {
+    val greedyOrder = intArrayOf(0, 6, 5, 4, 3, 2, 1)
+    val frequencies = IntArray(greedyOrder.size)
+    for (instruction in instructions) {
+        frequencies[instruction]++
+    }
     var distance = 0
     var currentPosition = 0
-    for (letter in greedyOrder) {
-        if (frequencies[letter] == null || frequencies[letter]!! == 0) continue
-        val nextPosition = letterToInt[letter]!!
+    for (nextPosition in greedyOrder) {
+        if (frequencies[nextPosition] == 0) continue
         val firstStep = distance(currentPosition, nextPosition)
-        distance += firstStep + letterToInt.size * (frequencies[letter]!! - 1)
+        distance += firstStep + 6 * (frequencies[nextPosition] - 1)
         currentPosition = nextPosition
     }
     return distance
 }
 
 fun distance(currentPosition: Int, nextPosition: Int): Int =
-    if (currentPosition == nextPosition) letterToInt.size else
-        (nextPosition - currentPosition).mod(letterToInt.size)
+    if (currentPosition == nextPosition) 6 else
+        (nextPosition - currentPosition).mod(6)
