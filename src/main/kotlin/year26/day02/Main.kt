@@ -6,6 +6,7 @@ import java.io.File
 
 const val year: Int = 26
 const val day: Int = 2
+const val ROYGBV_SIZE = 6
 
 fun main() {
     val printer = AoCResultPrinter(year, day)
@@ -52,22 +53,27 @@ fun getPart1Result(instructions: List<Int>): Int {
 }
 
 fun getPart2Result(instructions: List<Int>): Int {
-    val greedyOrder = intArrayOf(0, 6, 5, 4, 3, 2, 1)
-    val frequencies = IntArray(greedyOrder.size)
-    for (instruction in instructions) {
-        frequencies[instruction]++
-    }
+    val greedyOrder = intArrayOf(0, 5, 4, 3, 2, 1)
+    val frequencies = getFrequencies(instructions)
     var distance = 0
     var currentPosition = 0
     for (nextPosition in greedyOrder) {
         if (frequencies[nextPosition] == 0) continue
         val firstStep = distance(currentPosition, nextPosition)
-        distance += firstStep + 6 * (frequencies[nextPosition] - 1)
+        distance += firstStep + ROYGBV_SIZE * (frequencies[nextPosition] - 1)
         currentPosition = nextPosition
     }
     return distance
 }
 
+private fun getFrequencies(instructions: List<Int>): IntArray {
+    val frequencies = IntArray(ROYGBV_SIZE)
+    for (instruction in instructions) {
+        frequencies[instruction]++
+    }
+    return frequencies
+}
+
 fun distance(currentPosition: Int, nextPosition: Int): Int =
-    if (currentPosition == nextPosition) 6 else
-        (nextPosition - currentPosition).mod(6)
+    if (currentPosition == nextPosition) ROYGBV_SIZE else
+        (nextPosition - currentPosition).mod(ROYGBV_SIZE)
