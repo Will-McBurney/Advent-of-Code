@@ -53,8 +53,8 @@ fun getPart1Result(instructions: List<Int>): Int {
 }
 
 fun getPart2Result(instructions: List<Int>): Int {
-    val greedyOrder = intArrayOf(0, 5, 4, 3, 2, 1)
     val frequencies = getFrequencies(instructions)
+    val greedyOrder = intArrayOf(0, 5, 4, 3, 2, 1)
     var distance = 0
     var currentPosition = 0
     for (nextPosition in greedyOrder) {
