@@ -92,16 +92,16 @@ data class Region(
     val sides: Int
         get() {
             val topLeftCoordinate = coordinates.minWith(compareBy<GridCoordinate> { it.row }.thenBy { it.col })
-            val start = topLeftCoordinate.getMovement(UP)
+            val start = topLeftCoordinate.move(UP)
             var sides = 0
             var traveler = start
             var moving = RIGHT
             do {
-                if (!coordinates.contains(traveler.getMovement(moving))) {
-                    traveler = traveler.getMovement(moving)
-                    if (!coordinates.contains(traveler.getMovement(moving.clockwise))) {
+                if (!coordinates.contains(traveler.move(moving))) {
+                    traveler = traveler.move(moving)
+                    if (!coordinates.contains(traveler.move(moving.clockwise))) {
                         moving = moving.clockwise
-                        traveler = traveler.getMovement(moving)
+                        traveler = traveler.move(moving)
                         sides++
                     }
                 } else {

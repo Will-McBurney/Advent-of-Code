@@ -52,10 +52,10 @@ fun getPart1Result(grid: Grid<Char>, startingPoint: GridCoordinate): Int {
     while (stack.isNotEmpty()) {
         val next = stack.pop()
         if (grid.get(next) == SPLITTER) splitCount++
-        val neighbors = if (grid.get(next) != SPLITTER) listOf(next.getMovement(CardinalDirection.DOWN))
+        val neighbors = if (grid.get(next) != SPLITTER) listOf(next.move(CardinalDirection.DOWN))
             else listOf(
-                next.getMovement(CardinalDirection.LEFT),
-                next.getMovement(CardinalDirection.RIGHT)
+                next.move(CardinalDirection.LEFT),
+                next.move(CardinalDirection.RIGHT)
             )
         neighbors.filter { c -> grid.isInBounds(c) && !visited.contains(c) }
             .forEach { c ->
@@ -74,8 +74,8 @@ val searchCache = mutableMapOf<GridCoordinate, Long>()
 fun search(grid: Grid<Char>, coordinate: GridCoordinate): Long {
     if (searchCache.containsKey(coordinate)) return searchCache[coordinate]!!
     val result = if (!grid.isInBounds(coordinate)) 1L
-        else if (grid.get(coordinate) != SPLITTER) search(grid, coordinate.getMovement(CardinalDirection.DOWN))
-        else search(grid, coordinate.getMovement(CardinalDirection.LEFT)) + search(grid, coordinate.getMovement(CardinalDirection.RIGHT))
+        else if (grid.get(coordinate) != SPLITTER) search(grid, coordinate.move(CardinalDirection.DOWN))
+        else search(grid, coordinate.move(CardinalDirection.LEFT)) + search(grid, coordinate.move(CardinalDirection.RIGHT))
     searchCache[coordinate] = result
     return result
 }

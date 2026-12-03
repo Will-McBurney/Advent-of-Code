@@ -71,7 +71,7 @@ fun main() {
 fun getPart1Result(grid: Grid<Char>, robotStart: GridCoordinate, directions: List<CardinalDirection>): Long {
     var robotPosition = robotStart
     for (direction in directions) {
-        val toMove = robotPosition.getMovement(direction)
+        val toMove = robotPosition.move(direction)
         if (grid.get(toMove) == EMPTY) {
             swap(grid, toMove, robotPosition)
             robotPosition = toMove
@@ -87,7 +87,7 @@ fun getPart1Result(grid: Grid<Char>, robotStart: GridCoordinate, directions: Lis
 }
 
 fun pushBox(grid: Grid<Char>, boxCoordinate: GridCoordinate, pushDirection: CardinalDirection): Boolean {
-    val nextSpace = boxCoordinate.getMovement(pushDirection)
+    val nextSpace = boxCoordinate.move(pushDirection)
     if (grid.get(nextSpace) == EMPTY ) {
         swap(grid, nextSpace, boxCoordinate)
         return true
@@ -100,9 +100,9 @@ fun pushBox(grid: Grid<Char>, boxCoordinate: GridCoordinate, pushDirection: Card
 
 fun getOtherBoxHalf(grid: Grid<Char>, boxHalf: GridCoordinate): GridCoordinate {
     return if (grid.get(boxHalf) == '[') {
-        boxHalf.getMovement(CardinalDirection.RIGHT)
+        boxHalf.move(CardinalDirection.RIGHT)
     } else if (grid.get(boxHalf) == ']') {
-        boxHalf.getMovement(CardinalDirection.LEFT)
+        boxHalf.move(CardinalDirection.LEFT)
     } else {
         throw IllegalArgumentException()
     }
@@ -119,7 +119,7 @@ val BOX_HALVES = listOf('[', ']')
 fun getPart2Result(grid: Grid<Char>, robotStart: GridCoordinate, directions: List<CardinalDirection>): Long {
     var robotPosition = robotStart
     for (direction in directions) {
-        val toMove = robotPosition.getMovement(direction)
+        val toMove = robotPosition.move(direction)
         if (grid.get(toMove) == EMPTY) {
             swap(grid, toMove, robotPosition)
             robotPosition = toMove
@@ -140,11 +140,11 @@ fun canMove(grid: Grid<Char>, start: GridCoordinate, direction: CardinalDirectio
     if (grid.get(pos) == EMPTY) { return true }
     if (grid.get(pos) == WALL) { return false }
     if (direction == CardinalDirection.LEFT || direction == CardinalDirection.RIGHT)
-        return (canMove(grid, pos.getMovement(direction), direction))
+        return (canMove(grid, pos.move(direction), direction))
     else {
         val otherBoxHalf = getOtherBoxHalf(grid, pos)
-        return canMove(grid, otherBoxHalf.getMovement(direction), direction) &&
-                canMove(grid, pos.getMovement(direction), direction)
+        return canMove(grid, otherBoxHalf.move(direction), direction) &&
+                canMove(grid, pos.move(direction), direction)
     }
 }
 
@@ -155,7 +155,7 @@ fun pushBoxPart2(grid: Grid<Char>, boxHalf: GridCoordinate, direction: CardinalD
     val leftHalf = if (grid.get(boxHalf) == '[') boxHalf else otherBoxHalf
     val rightHalf = if (grid.get(boxHalf) == ']') boxHalf else otherBoxHalf
     if (direction == CardinalDirection.RIGHT) {
-        val toMove = rightHalf.getMovement(CardinalDirection.RIGHT)
+        val toMove = rightHalf.move(CardinalDirection.RIGHT)
         if (grid.get(toMove) == EMPTY) {
             swap(grid, rightHalf, toMove)
             swap(grid, leftHalf, rightHalf)
@@ -167,7 +167,7 @@ fun pushBoxPart2(grid: Grid<Char>, boxHalf: GridCoordinate, direction: CardinalD
             return true
         }
     } else if (direction == CardinalDirection.LEFT) {
-        val toMove = leftHalf.getMovement(CardinalDirection.LEFT)
+        val toMove = leftHalf.move(CardinalDirection.LEFT)
         if (grid.get(toMove) == EMPTY) {
             swap(grid, leftHalf, toMove)
             swap(grid, rightHalf, leftHalf)
@@ -179,13 +179,13 @@ fun pushBoxPart2(grid: Grid<Char>, boxHalf: GridCoordinate, direction: CardinalD
             return true
         }
     } else {
-        val toMoveLeft = leftHalf.getMovement(direction)
-        val toMoveRight = rightHalf.getMovement(direction)
+        val toMoveLeft = leftHalf.move(direction)
+        val toMoveRight = rightHalf.move(direction)
         if (canMove(grid, toMoveLeft, direction) && canMove(grid, toMoveRight, direction)) {
             pushBoxPart2(grid, toMoveLeft, direction)
             pushBoxPart2(grid, toMoveRight, direction)
-            swap(grid, leftHalf, leftHalf.getMovement(direction))
-            swap(grid, rightHalf, rightHalf.getMovement(direction))
+            swap(grid, leftHalf, leftHalf.move(direction))
+            swap(grid, rightHalf, rightHalf.move(direction))
             return true
         }
     }

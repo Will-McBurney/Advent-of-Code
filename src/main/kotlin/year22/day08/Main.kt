@@ -79,7 +79,7 @@ fun setVisibility(treeGrid: Grid<Tree>, direction: CardinalDirection) {
                     currentTree.isVisible = true
                     lastHeight = currentTree.height
                 }
-                coordinate = coordinate.getMovement(direction)
+                coordinate = coordinate.move(direction)
             } while (treeGrid.isInBounds(coordinate))
         }
     }
@@ -103,13 +103,13 @@ private fun getVisibleTrees(
 ): Int {
     val treeHeight = treeGrid.get(startingCoordinate).height
     var visibleTrees = 0
-    var currentCoordinate = startingCoordinate.getMovement(direction)
+    var currentCoordinate = startingCoordinate.move(direction)
     while (treeGrid.isInBounds(currentCoordinate)) {
         visibleTrees++
         if (treeGrid.get(currentCoordinate).height >= treeHeight) {
             return visibleTrees
         }
-        currentCoordinate = currentCoordinate.getMovement(direction)
+        currentCoordinate = currentCoordinate.move(direction)
     }
     return visibleTrees
 }

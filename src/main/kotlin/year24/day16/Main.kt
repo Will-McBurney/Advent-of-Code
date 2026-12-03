@@ -74,7 +74,7 @@ fun getPart1Result(start: GridCoordinate, end: GridCoordinate, startingDirection
             bestWeight = weights[nextNode.coordinate to nextNode.direction]!!
             continue
         }
-        val forward = nextNode.coordinate.getMovement(nextNode.direction)
+        val forward = nextNode.coordinate.move(nextNode.direction)
         if (grid.get(forward) != WALL) {
             val forwardNode = Node(forward, nextNode.direction, nextNode.path + forward, nextNode.weight + FORWARD_COST)
             if (!weights.containsKey(forwardNode.coordinate to forwardNode.direction) ||

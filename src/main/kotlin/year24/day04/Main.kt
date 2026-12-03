@@ -47,9 +47,9 @@ fun getPart1Result(grid: Grid<Char>): Int {
 fun isXMas(coordinate: GridCoordinate, direction: OrdinalDirection, grid: Grid<Char>): Boolean {
     return try {
         grid.get(coordinate) == 'X' &&
-                grid.get(coordinate.getMovement(direction)) == 'M' &&
-                grid.get(coordinate.getMovement(direction).getMovement(direction)) == 'A' &&
-                grid.get(coordinate.getMovement(direction).getMovement(direction).getMovement(direction)) == 'S'
+                grid.get(coordinate.move(direction)) == 'M' &&
+                grid.get(coordinate.move(direction).move(direction)) == 'A' &&
+                grid.get(coordinate.move(direction).move(direction).move(direction)) == 'S'
     } catch (e: IndexOutOfBoundsException) {
         false
     }

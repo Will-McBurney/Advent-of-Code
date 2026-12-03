@@ -71,10 +71,10 @@ fun getPath(
         if (path.isLoop) {
             return path
         }
-        var forward = guardPosition.getMovement(guardDirection)
+        var forward = guardPosition.move(guardDirection)
         while (forward == extraObstruction || isObstruction(forward, grid)) {
             guardDirection = guardDirection.clockwise
-            forward = guardPosition.getMovement(guardDirection)
+            forward = guardPosition.move(guardDirection)
         }
         guardPosition = forward
     }

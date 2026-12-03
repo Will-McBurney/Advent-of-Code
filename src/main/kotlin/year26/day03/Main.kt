@@ -15,9 +15,10 @@ fun main() {
 
     // Read file
     val inputFilename = "input.txt"
-    val grid = Grid<Char>(Reader.getLines(year, day, inputFilename)
-        .map { it.toCharArray().toMutableList() }
-        .toMutableList())
+    val grid = Grid(Reader.getLines(year, day, inputFilename)
+        .map { line -> line.toCharArray().toMutableList() }
+        .toMutableList()
+    )
     printer.endFileRead()
     
     // Setup
@@ -86,10 +87,10 @@ fun Grid<Char>.hasSquaresForEdge(a: GridCoordinate, b: GridCoordinate): Boolean 
     val deltaRow = b.row - a.row
     val deltaCol = b.col - a.col
     val edgePointsLeft = deltaCol < 0
-    val c = if (edgePointsLeft) GridCoordinate(a.row - deltaCol, a.col + deltaRow)
-        else GridCoordinate(a.row + deltaCol, a.col - deltaRow)
-    val d = if (edgePointsLeft) GridCoordinate(b.row - deltaCol, b.col + deltaRow)
-        else GridCoordinate(b.row + deltaCol, b.col - deltaRow)
+    val c = if (edgePointsLeft) a.move(-deltaCol, deltaRow)
+        else a.move(deltaCol, -deltaRow)
+    val d = if (edgePointsLeft) b.move(-deltaCol, deltaRow)
+        else b.move(deltaCol, -deltaRow)
     return this.isInBounds(c) && this.isInBounds(d) &&
         this[c] == CORNER && this[d] == CORNER
 }

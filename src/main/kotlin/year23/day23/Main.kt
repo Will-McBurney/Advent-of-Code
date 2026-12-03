@@ -166,17 +166,17 @@ fun getLegalMoves(
 ): Map<CardinalDirection, GridCoordinate> {
     if (isSlippery) {
         if (maze.get(location) == MazeTile.DOWN_SLOPE.char) {
-            return mapOf(CardinalDirection.DOWN to location.getMovement(CardinalDirection.DOWN))
+            return mapOf(CardinalDirection.DOWN to location.move(CardinalDirection.DOWN))
         }
 
         if (maze.get(location) == MazeTile.RIGHT_SLOPE.char) {
-            return mapOf(CardinalDirection.RIGHT to location.getMovement(CardinalDirection.RIGHT))
+            return mapOf(CardinalDirection.RIGHT to location.move(CardinalDirection.RIGHT))
         }
     }
 
     val neighbors = CardinalDirection.entries
         .filter { direction -> direction != lastDirection.opposite }
-        .associateWith { location.getMovement(it) }
+        .associateWith { location.move(it) }
         .filter { entry -> maze.get(entry.value) != MazeTile.WALL.char }.toMutableMap()
 
     if (neighbors.size > 1) {

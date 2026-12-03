@@ -62,7 +62,7 @@ fun getTailLocationsCount(headMoves: List<HeadMove>, ropeLength: Int): Int {
 
     headMoves.forEach { move ->
         repeat(move.distance) {
-            ropeCoordinates[0] = ropeCoordinates[0].getMovement(move.cardinalDirection)
+            ropeCoordinates[0] = ropeCoordinates[0].move(move.cardinalDirection)
 
             for (followerIndex in 1..<ropeCoordinates.size) {
                 val newFollowerCoordinates = simulateRopeFollowing(
@@ -84,21 +84,21 @@ private fun simulateRopeFollowing(leader: GridCoordinate, follower: GridCoordina
     return if (follower == leader || follower.getOrdinalNeighbors().contains(leader)) {
         follower
     } else if (follower.row + 2 == leader.row && follower.col == leader.col) {
-        follower.getMovement(CardinalDirection.DOWN)
+        follower.move(CardinalDirection.DOWN)
     } else if (follower.row - 2 == leader.row && follower.col == leader.col) {
-        follower.getMovement(CardinalDirection.UP)
+        follower.move(CardinalDirection.UP)
     } else if (follower.row == leader.row && follower.col + 2 == leader.col) {
-        follower.getMovement(CardinalDirection.RIGHT)
+        follower.move(CardinalDirection.RIGHT)
     } else if (follower.row == leader.row && follower.col - 2 == leader.col) {
-        follower.getMovement(CardinalDirection.LEFT)
+        follower.move(CardinalDirection.LEFT)
     } else if (leader.row > follower.row && leader.col > follower.col) {
-        follower.getMovement(OrdinalDirection.DOWN_RIGHT)
+        follower.move(OrdinalDirection.DOWN_RIGHT)
     } else if (leader.row < follower.row && leader.col > follower.col) {
-        follower.getMovement(OrdinalDirection.UP_RIGHT)
+        follower.move(OrdinalDirection.UP_RIGHT)
     } else if (leader.row > follower.row && leader.col < follower.col) {
-        follower.getMovement(OrdinalDirection.DOWN_LEFT)
+        follower.move(OrdinalDirection.DOWN_LEFT)
     } else if (leader.row < follower.row && leader.col < follower.col) {
-        follower.getMovement(OrdinalDirection.UP_LEFT)
+        follower.move(OrdinalDirection.UP_LEFT)
     } else {
         throw IllegalStateException("Not possible")
     }

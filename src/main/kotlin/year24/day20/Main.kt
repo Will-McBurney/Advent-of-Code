@@ -72,9 +72,9 @@ fun isWall(grid: Grid<Char>, coordinate: GridCoordinate): Boolean {
 fun getPart1Result(grid: Grid<Char>, path: Map<GridCoordinate, Int>): Int {
     return path.keys.sumOf { c ->
         CardinalDirection.entries.count { dir ->
-            val w = c.getMovement(dir)
+            val w = c.move(dir)
             if (!isWall(grid, w)) return@count false
-            val n = w.getMovement(dir)
+            val n = w.move(dir)
             if (isWall(grid,n) || !path.contains(n)) return@count false
             if (path[c]!! > path[n]!!) return@count false
             path[n]!! - path[c]!! - 1 >= MIN_CHEAT_SIZE
