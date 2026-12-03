@@ -50,7 +50,7 @@ val Grid<Char>.cornerCoordinates: List<GridCoordinate>
 fun Grid<Char>.getSquaresForCorner(corner: GridCoordinate): Int {
     require(this[corner] == CORNER)
     var squareCount = 0
-    var distanceToEdge = min(
+    val distanceToEdge = min(
         this.width - corner.row - 1,
         this.height - corner.col - 1
     )
