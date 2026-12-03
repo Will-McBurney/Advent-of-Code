@@ -52,13 +52,13 @@ fun getGrid(lines: List<String>): Grid<Char> {
 fun getPart1Result(grid: Grid<Char>, right: Int, down: Int): Int {
     var currentPosition = GridCoordinate(0, 0)
     var treeCount = 0
-    while (currentPosition.row < grid.numRows) {
+    while (currentPosition.row < grid.width) {
         if (grid.get(currentPosition) == TREE) {
             treeCount++
         }
         currentPosition = GridCoordinate(
             row = currentPosition.row + down,
-            col = (currentPosition.col + right) % grid.numCols
+            col = (currentPosition.col + right) % grid.height
         )
     }
     return treeCount
