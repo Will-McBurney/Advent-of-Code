@@ -70,7 +70,7 @@ fun getPart2Result(grid: Grid<Char>): Int {
     //pairwise look at all corners
     return corners.indices.sumOf { i ->
         (i + 1 ..corners.lastIndex).count { j ->
-            grid.hasSquaresForEdge(corners[i], corners[j])
+            grid.hasSquareForEdge(corners[i], corners[j])
         }
     } / 2 // divided by two because double counting both the left-edge and top-edge
 }
@@ -81,7 +81,7 @@ fun getPart2Result(grid: Grid<Char>): Int {
  * If A is top-right, b could be either top-left or bottom-right
  */
 
-fun Grid<Char>.hasSquaresForEdge(a: GridCoordinate, b: GridCoordinate): Boolean {
+fun Grid<Char>.hasSquareForEdge(a: GridCoordinate, b: GridCoordinate): Boolean {
     require(this[a] == CORNER && this[b] == CORNER)
     require(a.row < b.row || a.col < b.col) // ensure A is top-left
     val deltaRow = b.row - a.row
