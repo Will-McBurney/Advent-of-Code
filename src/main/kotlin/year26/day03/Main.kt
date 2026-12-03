@@ -37,12 +37,12 @@ fun main() {
 }
 
 fun getPart1Result(grid: Grid<Char>): Int =
-    grid.getCornerCoordinates()
+    grid.cornerCoordinates
         .sumOf { coordinate -> grid.getSquaresForCorner(coordinate)
     }
 
-fun Grid<Char>.getCornerCoordinates() =
-    this.coordinates
+val Grid<Char>.cornerCoordinates: List<GridCoordinate>
+    get() = this.coordinates
         .filter {coordinate -> this[coordinate] == CORNER}
 
 /** gets the number of squares where this corner is the top-left corner */
@@ -64,7 +64,7 @@ fun Grid<Char>.getSquaresForCorner(corner: GridCoordinate): Int {
 }
 
 fun getPart2Result(grid: Grid<Char>): Int {
-    val corners = grid.getCornerCoordinates()
+    val corners = grid.cornerCoordinates
         .sortedWith (compareBy<GridCoordinate> { it.row }.thenBy { it.col })
     //pairwise look at all corners
     return corners.indices.sumOf { i ->
