@@ -36,21 +36,15 @@ fun getPart2Result(lines: List<String>): Int {
 fun getMinimumWindowSize(line: String):Int {
     for (windowSize in 1 .. line.length) {
         val windows = line.windowed(size = windowSize, step = windowSize, partialWindows = true)
-        if(allWindowsMatch(windows)) { return windowSize }
+        val pattern = windows[0].toCharArray()
+        if ((1..windows.lastIndex)
+                .all { i -> isWindowMatch(pattern, windows[i]) }
+        ) return windowSize
     }
     return line.length
 }
 
-fun allWindowsMatch(windows: List<String>): Boolean {
-    val pattern = windows[0].toCharArray()
-    for (i in (1..windows.lastIndex)) {
-        val window = windows[i]
-        if (!isWindowMatch(window, pattern)) return false
-    }
-    return true
-}
-
-private fun isWindowMatch(window: String, pattern: CharArray): Boolean {
+private fun isWindowMatch(pattern: CharArray, window: String): Boolean {
     for (charIndex in window.indices) {
         if (pattern[charIndex] != window[charIndex] && window[charIndex] != WILDCARD) {
             if (pattern[charIndex] == WILDCARD) {
