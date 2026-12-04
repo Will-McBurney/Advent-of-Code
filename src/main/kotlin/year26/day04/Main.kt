@@ -34,7 +34,7 @@ fun getPart2Result(lines: List<String>): Int {
 }
 
 fun getMinimumWindowSize(line: String):Int {
-    for (windowSize in 1 .. line.length) {
+    for (windowSize in 1 ..< line.length) {
         val windows = line.windowed(size = windowSize, step = windowSize, partialWindows = true)
         val pattern = windows[0].toCharArray()
         if ((1..windows.lastIndex)
