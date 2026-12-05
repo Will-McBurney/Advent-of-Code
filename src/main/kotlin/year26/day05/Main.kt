@@ -12,12 +12,10 @@ fun main() {
     val printer = AoCResultPrinter(year, day)
 
     val inputFilename = "input.txt"
-    val buttonTokens = Reader.getLines(year, day, inputFilename)[0].split(" ")
-    val buttons = buttonTokens.map { toButton(it) }
+    val line = Reader.getLines(year, day, inputFilename)[0]
     printer.endFileRead()
-    
-    // Setup
-    
+    val buttons = line.split(" ")
+        .map { toButton(it) }
     printer.endSetup()
 
     //Do Part 1
