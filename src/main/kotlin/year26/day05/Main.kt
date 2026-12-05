@@ -55,11 +55,10 @@ fun getPart1Result(buttons: List<Button>): Int {
     
     return visited.map { it.state }
         .distinct()
-        .apply { println(this.sorted()) }
         .sum()
 }
 
-fun getPart2Result(buttons: List<Button>): Long {
+fun getPart2Result(buttons: List<Button>): Int {
     val stack = Stack<Int>()
     val visited = mutableSetOf<Int>()
     stack.add(0)
@@ -73,7 +72,7 @@ fun getPart2Result(buttons: List<Button>): Long {
             }
         }
     }
-    return visited.sumOf { it.toLong() }
+    return visited.sum()
 }
 
 sealed interface Button  {
