@@ -83,7 +83,18 @@ sealed interface Button  {
     data class Swap(val originalDigit: Int, val newDigit: Int): Button
     object Octal: Button
     object BackSpace: Button
+    
+    fun press(state: Int): Int =
+        when(this) {
+            is Digit -> state * 10 + this.digit
+            is Multiply -> state * this.operand
+            is Divide -> state / this.operand
+            is Swap -> executeSwap(state, this.originalDigit, this.newDigit)
+            is Octal -> convertToOctal(state)
+            is BackSpace -> state / 10
+        }
 }
+
 
 fun toButton(string: String): Button {
     val buttonText = string.substring(1..<string.lastIndex)
@@ -94,19 +105,6 @@ fun toButton(string: String): Button {
     if (buttonText.startsWith("/")) { return Button.Divide(buttonText[1].digitToInt()) }
     if (buttonText.contains("->")) { return Button.Swap(buttonText[0].digitToInt(), buttonText[3].digitToInt()) }
     throw IllegalStateException("Back input: $buttonText")
-}
-
-
-
-fun Button.press(state: Int): Int {
-    return when(this) {
-        is Button.Digit -> state * 10 + this.digit
-        is Button.Multiply -> state * this.operand
-        is Button.Divide -> state / this.operand
-        is Button.Swap -> executeSwap(state, this.originalDigit, this.newDigit)
-        is Button.Octal -> convertToOctal(state)
-        is Button.BackSpace -> state / 10
-    }
 }
 
 fun executeSwap(state: Int, originalDigit: Int, newDigit: Int): Int =
