@@ -32,10 +32,12 @@ fun main() {
         }
     }
     
+    val grid = buildGrid(graph)
+    
     printer.endSetup()
 
     //Do Part 1
-    val part1Result = getPart1Result(graph)
+    val part1Result = getPart1Result(grid)
     printer.endPart1()
 
     //Do Part 2
@@ -46,17 +48,60 @@ fun main() {
     printer.printResults(part1Result, part2Result)
 }
 
-fun getPart1Result(graph: Map<Int, List<Int>>): Int {
-    val ids = graph.keys.toMutableSet()
-    val corners = graph.filter { it.value.size == 2 }.map { it.key }
-    val edges = graph.filter { it.value.size == 3 }.map { it.key }
-    val gridSize = sqrt(ids.size.toDouble()).toInt()
-    val travelDistance = gridSize - 2
-    corners.forEach { c ->
-        removeReachableIds(c, travelDistance, ids, graph)
+fun buildGrid(graph: MutableMap<Int, MutableList<Int>>): Array<IntArray> {
+    val sideLength = sqrt(graph.keys.size.toDouble()).toInt()
+    val grid: Array<IntArray> = Array(sideLength) { IntArray(sideLength) {-1} }
+    val corners = graph.filter { it.value.size == 2}.map { it.key }
+    val edges = graph.filter {it.value.size == 3}.map {it.key}
+    val used = mutableSetOf<Int>()
+    grid[0][0] = corners.first()
+    // get edges first
+    // set top left corner
+    used.add(grid[0][0])
+    // set top edge
+    repeat(sideLength - 2) { column ->
+        val previous = grid[0][column]
+        val next = graph[previous]!!
+            .filter { !used.contains(it) }
+            .first { edges.contains(it) }
+        used.add(next)
+        grid[0][column+1] = next
     }
-    require(ids.size == 1)
-    return ids.first()
+    // set top right corner
+    grid[0][sideLength-1] = graph[grid[0][sideLength - 2]]!!.first { corners.contains(it) }
+    used.add(grid[0][sideLength-1])
+    // set left edge
+    repeat(sideLength - 2) { row ->
+        val previous = grid[row][0]
+        val next = graph[previous]!!
+            .filter { !used.contains(it) }
+            .first { edges.contains(it) }
+        used.add(next)
+        grid[row+1][0] = next
+    }
+    // set bottom left corner
+    grid[sideLength - 1][0] = graph[grid[sideLength-2][0]]!!.first { corners.contains(it) }
+    used.add(grid[sideLength - 1][0])
+    
+    // set rest of the grid
+    for (row in 1 ..< sideLength) {
+        for (column in 1 ..< sideLength) {
+            val left = grid[row][column - 1]
+            val up = grid[row - 1][column]
+            val here: Int = graph[left]!!.filter { graph[up]!!.contains(it) }
+                .first { !used.contains(it) }
+            used.add(here)
+            grid[row][column] = here
+        }
+    }
+    
+    println(grid.joinToString("\n") { it.contentToString() })
+    return grid
+}
+
+fun getPart1Result(grid: Array<IntArray>): Int {
+    val gridSize = grid.size
+    return grid[gridSize / 2][gridSize / 2]
 }
 
 /**
