@@ -30,11 +30,7 @@ fun main() {
             graph[b]!!.add(a)
         }
     }
-    
     val grid = buildGrid(graph)
-    println("======================================")
-    
-    
     printer.endSetup()
 
     //Do Part 1
@@ -132,10 +128,6 @@ fun getPart2Result(grid: Array<IntArray>): Pair<Int, Int> {
         grid = flipGrid(grid)
     }
     throw IllegalStateException("No solution")
-}
-
-fun printGrid(grid: Array<IntArray>) {
-    println(grid.joinToString("\n") { it.contentToString() })
 }
 
 /**
