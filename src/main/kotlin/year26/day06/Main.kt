@@ -2,7 +2,6 @@ package year26.day06
 
 import AoCResultPrinter
 import Reader
-import java.util.*
 import kotlin.math.sqrt
 
 const val year: Int = 26
@@ -33,6 +32,8 @@ fun main() {
     }
     
     val grid = buildGrid(graph)
+    println("======================================")
+    
     
     printer.endSetup()
 
@@ -41,7 +42,7 @@ fun main() {
     printer.endPart1()
 
     //Do Part 2
-    val part2Result = getPart2Result()
+    val part2Result = getPart2Result(grid)
     printer.endPart2()
 
     //Display output
@@ -94,8 +95,6 @@ fun buildGrid(graph: MutableMap<Int, MutableList<Int>>): Array<IntArray> {
             grid[row][column] = here
         }
     }
-    
-    println(grid.joinToString("\n") { it.contentToString() })
     return grid
 }
 
@@ -104,31 +103,69 @@ fun getPart1Result(grid: Array<IntArray>): Int {
     return grid[gridSize / 2][gridSize / 2]
 }
 
-/**
- * Specifically uses a breadth first search or this doesn't work correctly
- */
-fun removeReachableIds(
-    id: Int,
-    stepsRemaining: Int,
-    ids: MutableSet<Int>,
-    graph: Map<Int, List<Int>>,
-) {
-    val queue: Queue<Pair<Int,Int>> = LinkedList()
-    queue.add(Pair(id, stepsRemaining))
-    val visited = mutableSetOf<Int>()
-    while(queue.isNotEmpty()) {
-        val node = queue.poll()
-        ids.remove(node.first)
-        if (node.second == 0) continue
-        graph[node.first]!!.forEach { next ->
-            if (!visited.contains(next)) {
-                visited.add(next)
-                queue.add(Pair(next, node.second - 1))
+fun getPart2Result(grid: Array<IntArray>): Pair<Int, Int> {
+    /** from puzzle description */
+    var grid = grid
+    val oneRow = 47
+    val oneCol = 30
+    val twoRow = 29
+    val twoCol = 59
+    val threeRow = 56
+    val threeCol = 35
+    repeat(2) {
+        repeat(4) {
+            val oneLocation = getCoordinate(grid, 1)
+            val rowOffset = oneRow - oneLocation.first
+            val columnOffset = oneCol - oneLocation.second
+            val twoLocation = getCoordinate(grid, 2)
+            val threeLocation = getCoordinate(grid, 3)
+            if (rowOffset == twoRow - twoLocation.first &&
+                columnOffset == twoCol - twoLocation.second &&
+                rowOffset == threeRow - threeLocation.first &&
+                columnOffset == threeCol - threeLocation.second) {
+                val targetLocation = getCoordinate(grid, 2026)
+                return Pair(rowOffset + targetLocation.first, columnOffset + targetLocation.second)
             }
+            grid = rotateGrid(grid)
         }
+        grid = flipGrid(grid)
     }
+    throw IllegalStateException("No solution")
 }
 
-fun getPart2Result(): Int {
-    return 0
+fun printGrid(grid: Array<IntArray>) {
+    println(grid.joinToString("\n") { it.contentToString() })
+}
+
+/**
+ * returns a new rotated grid that is rotated 90 degrees from input grid
+ */
+fun rotateGrid(grid: Array<IntArray>): Array<IntArray> {
+    val newGrid = Array(grid.size) { IntArray(grid.size) { -1 } }
+    for (i in 0..<grid.size) {
+        for (j in 0..<grid.size) {
+            newGrid[i][j] = grid[grid.size - 1 - j][i]
+        }
+    }
+    return newGrid
+}
+
+fun flipGrid(grid: Array<IntArray>): Array<IntArray> {
+    val newGrid = Array(grid.size) { IntArray(grid.size) { -1 } }
+    for (i in 0..<grid.size) {
+        for (j in 0..<grid.size) {
+            newGrid[i][j] = grid[grid.size - 1 - i][j]
+        }
+    }
+    return newGrid
+}
+
+fun getCoordinate(grid: Array<IntArray>, target: Int): Pair<Int, Int> {
+    for (i in grid.indices) {
+        for (j in grid.indices) {
+            if (grid[i][j] == target)
+                return Pair(i, j)
+        }
+    }
+    throw IllegalStateException("No matching ID")
 }
