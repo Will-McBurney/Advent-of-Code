@@ -56,7 +56,6 @@ fun buildGrid(graph: MutableMap<Int, MutableList<Int>>): Array<IntArray> {
     val edges = graph.filter {it.value.size == 3}.map {it.key}
     val used = mutableSetOf<Int>()
     grid[0][0] = corners.first()
-    // get edges first
     // set top left corner
     used.add(grid[0][0])
     // set top edge
@@ -71,6 +70,7 @@ fun buildGrid(graph: MutableMap<Int, MutableList<Int>>): Array<IntArray> {
     // set top right corner
     grid[0][sideLength-1] = graph[grid[0][sideLength - 2]]!!.first { corners.contains(it) }
     used.add(grid[0][sideLength-1])
+    
     // set left edge
     repeat(sideLength - 2) { row ->
         val previous = grid[row][0]
@@ -89,7 +89,8 @@ fun buildGrid(graph: MutableMap<Int, MutableList<Int>>): Array<IntArray> {
         for (column in 1 ..< sideLength) {
             val left = grid[row][column - 1]
             val up = grid[row - 1][column]
-            val here: Int = graph[left]!!.filter { graph[up]!!.contains(it) }
+            val here: Int = graph[left]!!
+                .filter { graph[up]!!.contains(it) }
                 .first { !used.contains(it) }
             used.add(here)
             grid[row][column] = here
