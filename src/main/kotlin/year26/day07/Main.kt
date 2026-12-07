@@ -40,9 +40,6 @@ fun getIdCoordinates(locations: List<Location>): Map<String, GridCoordinate> {
     while (previousGraphSize != graph.size) {
         println(graph.size)
         previousGraphSize = graph.size
-        locations.filterNot {graph.containsKey(it.id)}
-            .filter { it.isResolvable(graph) }
-            .forEach { graph[it.id] = it.getCoordinate(graph) }
         locations.filterIsInstance<RelativeLocation>()
             .filterNot {graph.containsKey(it.dependency)}
             .filter { it.isDependencyResolvable(graph) }
@@ -55,6 +52,9 @@ fun getIdCoordinates(locations: List<Location>): Map<String, GridCoordinate> {
             .filterNot { graph.containsKey(it.b) }
             .filter { it.isBResolveable(graph) }
             .forEach { graph[it.b] = it.getBCoordinate(graph)}
+        locations.filterNot {graph.containsKey(it.id)}
+            .filter { it.isResolvable(graph) }
+            .forEach { graph[it.id] = it.getCoordinate(graph) }
     }
     return graph
 }
