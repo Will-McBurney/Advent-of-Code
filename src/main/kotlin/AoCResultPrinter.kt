@@ -35,7 +35,7 @@ class AoCResultPrinter(
 
     private fun getCurrentTimeMicroSeconds() = System.nanoTime() / CONVERSION_DIVISOR
 
-    fun printResults(part1Result: Any, part2Result: Any) {
+    fun printResults(part1Result: Any?, part2Result: Any?) {
         if (fileReadMicroSeconds == -1L) {
             println(
                 """

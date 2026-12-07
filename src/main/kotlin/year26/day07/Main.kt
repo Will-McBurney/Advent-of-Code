@@ -3,7 +3,6 @@ package year26.day07
 import AoCResultPrinter
 import GridCoordinate
 import Reader
-import java.io.FileWriter
 
 const val year: Int = 26
 const val day: Int = 7
@@ -17,36 +16,61 @@ fun main() {
     printer.endFileRead()
     // Setup
     val locations = lines.map { lineToLocation(it) }
-    val graph = locations.associateBy { it.id }
+    val idCoordinates = getIdCoordinates(locations)
     printer.endSetup()
     
     //Do Part 1
-    val part1Result = getPart1Result(locations, graph)
+    val part1Result = getPart1Result(idCoordinates)
     printer.endPart1()
     
     //Do Part 2
-    val part2Result = getPart2Result(locations, graph)
-    val fileWriter = FileWriter("output.txt")
-    fileWriter.write(part2Result)
-    fileWriter.close()
+    val part2Result = getPart2Result(idCoordinates)
     printer.endPart2()
     
     //Display output
     printer.printResults(part1Result, part2Result)
 }
 
+fun getIdCoordinates(locations: List<Location>): Map<String, GridCoordinate> {
+    val graph = mutableMapOf<String, GridCoordinate>()
+    println(locations.map { it.id }.distinct().count())
+    locations.filter { it.isResolvable(graph) }
+        .forEach { graph[it.id] = it.getCoordinate(graph) }
+    var previousGraphSize = 0
+    while (previousGraphSize != graph.size) {
+        println(graph.size)
+        previousGraphSize = graph.size
+        locations.filterNot {graph.containsKey(it.id)}
+            .filter { it.isResolvable(graph) }
+            .forEach { graph[it.id] = it.getCoordinate(graph) }
+        locations.filterIsInstance<RelativeLocation>()
+            .filterNot {graph.containsKey(it.dependency)}
+            .filter { it.isDependencyResolvable(graph) }
+            .forEach { graph[it.dependency] = it.getDependencyCoordinate(graph) }
+        locations.filterIsInstance<BetweenLocation>()
+            .filterNot { graph.containsKey(it.a) }
+            .filter { it.isAResolveable(graph) }
+            .forEach { graph[it.a] = it.getACoordinate(graph)}
+        locations.filterIsInstance<BetweenLocation>()
+            .filterNot { graph.containsKey(it.b) }
+            .filter { it.isBResolveable(graph) }
+            .forEach { graph[it.b] = it.getBCoordinate(graph)}
+    }
+    return graph
+}
+
 interface Location {
     val id: String
-    fun isResolvable(graph: Map<String, Location>): Boolean
-    fun getCoordinate(graph: Map<String, Location>): GridCoordinate
+    fun isResolvable(graph: Map<String, GridCoordinate>): Boolean
+    fun getCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate
 }
 
 data class RawLocation(
     override val id: String,
     val coordinate: GridCoordinate
 ): Location {
-    override fun isResolvable(graph: Map<String, Location>): Boolean = true
-    override fun getCoordinate(graph: Map<String, Location>): GridCoordinate = coordinate
+    override fun isResolvable(graph: Map<String, GridCoordinate>): Boolean = true
+    override fun getCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate = coordinate
 }
 
 data class RelativeLocation(
@@ -55,26 +79,22 @@ data class RelativeLocation(
     val dRow: Int,
     val dCol: Int
 ): Location {
-    var isResolvable = false
-    var resolvedCoordinate: GridCoordinate? = null
-    override fun isResolvable(graph: Map<String, Location>): Boolean {
-        if (isResolvable) return true
-        if (graph[dependency] == null) return false
-        if (graph[dependency]!!.isResolvable(graph) ) {
-            isResolvable = true
-        }
-        return isResolvable
+    override fun isResolvable(graph: Map<String, GridCoordinate>): Boolean = graph[dependency] != null
+    override fun getCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
+        require(graph[dependency] != null)
+        return GridCoordinate(
+            graph[dependency]!!.row + dRow,
+            graph[dependency]!!.col + dCol
+        )
     }
-    override fun getCoordinate(graph: Map<String, Location>): GridCoordinate {
-        require(isResolvable(graph))
-        if (resolvedCoordinate == null) {
-            val dependencyCoordinate = graph[dependency]!!.getCoordinate(graph)
-            resolvedCoordinate = GridCoordinate(
-                dependencyCoordinate.row + dRow,
-                dependencyCoordinate.col + dCol
-            )
-        }
-        return resolvedCoordinate!!
+    fun isDependencyResolvable(graph: Map<String, GridCoordinate>): Boolean =
+        graph[id] != null
+    fun getDependencyCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
+        require(isDependencyResolvable(graph))
+        return GridCoordinate(
+            graph[id]!!.row - dRow,
+            graph[id]!!.col - dCol
+        )
     }
 }
 
@@ -83,29 +103,32 @@ data class BetweenLocation(
     val a: String,
     val b: String,
 ): Location {
-    var isResolvable = false
-    var resolvedCoordinate: GridCoordinate? = null
+    override fun isResolvable(graph: Map<String, GridCoordinate>): Boolean =
+        graph[a] != null && graph[b] != null
     
-    override fun isResolvable(graph: Map<String, Location>): Boolean {
-        if (isResolvable) return true
-        if (graph[a] == null || graph[b] == null) return false
-        if (graph[a]!!.isResolvable(graph) && graph[b]!!.isResolvable(graph)) {
-            isResolvable = true
-        }
-        return isResolvable
+    override fun getCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
+        val aCoordinate = graph[a]!!
+        val bCoordinate = graph[b]!!
+        return GridCoordinate(
+            (aCoordinate.row + bCoordinate.row) / 2,
+            (aCoordinate.col + bCoordinate.col) / 2
+        )
     }
-    
-    override fun getCoordinate(graph: Map<String, Location>): GridCoordinate {
-        require(isResolvable(graph))
-        if (resolvedCoordinate == null) {
-            val aCoordinate = graph[a]!!.getCoordinate(graph)
-            val bCoordinate = graph[b]!!.getCoordinate(graph)
-            resolvedCoordinate = GridCoordinate(
-                (aCoordinate.row + bCoordinate.row) / 2,
-                (aCoordinate.col + bCoordinate.col) / 2
-            )
-        }
-        return resolvedCoordinate!!
+    fun isAResolveable(graph: Map<String, GridCoordinate>): Boolean =
+        (graph[id] != null && graph[b] != null)
+    fun isBResolveable(graph: Map<String, GridCoordinate>): Boolean =
+        (graph[id] != null && graph[a] != null)
+    fun getACoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
+        require(isAResolveable(graph))
+        val deltaRow = graph[b]!!.row - graph[id]!!.row
+        val deltaCol = graph[b]!!.col - graph[id]!!.col
+        return GridCoordinate(graph[id]!!.row - deltaRow, graph[id]!!.col-deltaCol)
+    }
+    fun getBCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
+        require(isBResolveable(graph))
+        val deltaRow = graph[a]!!.row - graph[id]!!.row
+        val deltaCol = graph[a]!!.col - graph[id]!!.col
+        return GridCoordinate(graph[id]!!.row - deltaRow, graph[id]!!.col-deltaCol)
     }
 }
 
@@ -128,20 +151,10 @@ fun lineToLocation(line: String): Location {
     throw IllegalStateException("Bad line format - $line")
 }
 
-fun getPart1Result(locations: List<Location>, graph: Map<String, Location>): String {
-    val coordinate = getCoordinateByString(locations, graph, "SHOVEL")
-    return "${coordinate.row},${coordinate.col}"
+fun getPart1Result(idCoordinates: Map<String, GridCoordinate>): GridCoordinate? {
+    return idCoordinates["SHOVEL"]
 }
 
-fun getPart2Result(locations: List<Location>, graph: Map<String, Location>): String {
-    return ""
-}
-
-private fun getCoordinateByString(locations: List<Location>, graph: Map<String, Location>, target: String): GridCoordinate {
-    val unResolved = locations.filterNot { it.isResolvable(graph) }.toMutableSet()
-    while (!graph[target]!!.isResolvable(graph)) {
-        unResolved.filter { it.isResolvable(graph) }
-            .forEach { it.getCoordinate(graph) }
-    }
-    return graph[target]!!.getCoordinate(graph)
+fun getPart2Result(idCoordinates: Map<String, GridCoordinate>): GridCoordinate? {
+    return idCoordinates["X"]
 }
