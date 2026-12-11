@@ -84,7 +84,7 @@ class Matrix(
         repeat(idIndex) { i ->
             if (grid[currentRow][i] > 0) currentRow++
         }
-        var zeroCount = grid[currentRow].count { it == 0.0 }
+        val zeroCount = grid[currentRow].count { it == 0.0 }
         check (zeroCount != grid.size) {"Id: $id Index: $idIndex Row: $currentRow - Error - Empty row (all values 0) - infinite solutions!"}
         check (zeroCount == grid.size - 1) {"Id: $id Index: $idIndex Row: $currentRow - Error: row has more than 1 non-zero value - infinite solutions! - \n" +
             "\tRow contents: ${grid[currentRow].contentToString()}"}
