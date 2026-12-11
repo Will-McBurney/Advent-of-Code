@@ -16,47 +16,21 @@ fun main() {
     printer.endFileRead()
     // Setup
     val locations = lines.map { lineToLocation(it) }
-    val idCoordinates = getIdCoordinates(locations)
+    
+    val matrix = locationsToMatrix(locations)
+    matrix.gaussElimination()
     printer.endSetup()
     
     //Do Part 1
-    val part1Result = getPart1Result(idCoordinates)
+    val part1Result = gridCoordinateToString(getPart1Result(matrix))
     printer.endPart1()
     
     //Do Part 2
-    val part2Result = getPart2Result(idCoordinates)
+    val part2Result = gridCoordinateToString(getPart2Result(matrix))
     printer.endPart2()
     
     //Display output
     printer.printResults(part1Result, part2Result)
-}
-
-fun getIdCoordinates(locations: List<Location>): Map<String, GridCoordinate> {
-    val graph = mutableMapOf<String, GridCoordinate>()
-    println(locations.map { it.id }.distinct().count())
-    locations.filter { it.isResolvable(graph) }
-        .forEach { graph[it.id] = it.getCoordinate(graph) }
-    var previousGraphSize = 0
-    while (previousGraphSize != graph.size) {
-        println(graph.size)
-        previousGraphSize = graph.size
-        locations.filterIsInstance<RelativeLocation>()
-            .filterNot {graph.containsKey(it.dependency)}
-            .filter { it.isDependencyResolvable(graph) }
-            .forEach { graph[it.dependency] = it.getDependencyCoordinate(graph) }
-        locations.filterIsInstance<BetweenLocation>()
-            .filterNot { graph.containsKey(it.a) }
-            .filter { it.isAResolveable(graph) }
-            .forEach { graph[it.a] = it.getACoordinate(graph)}
-        locations.filterIsInstance<BetweenLocation>()
-            .filterNot { graph.containsKey(it.b) }
-            .filter { it.isBResolveable(graph) }
-            .forEach { graph[it.b] = it.getBCoordinate(graph)}
-        locations.filterNot {graph.containsKey(it.id)}
-            .filter { it.isResolvable(graph) }
-            .forEach { graph[it.id] = it.getCoordinate(graph) }
-    }
-    return graph
 }
 
 interface Location {
@@ -87,15 +61,6 @@ data class RelativeLocation(
             graph[dependency]!!.col + dCol
         )
     }
-    fun isDependencyResolvable(graph: Map<String, GridCoordinate>): Boolean =
-        graph[id] != null
-    fun getDependencyCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
-        require(isDependencyResolvable(graph))
-        return GridCoordinate(
-            graph[id]!!.row - dRow,
-            graph[id]!!.col - dCol
-        )
-    }
 }
 
 data class BetweenLocation(
@@ -114,23 +79,10 @@ data class BetweenLocation(
             (aCoordinate.col + bCoordinate.col) / 2
         )
     }
-    fun isAResolveable(graph: Map<String, GridCoordinate>): Boolean =
-        (graph[id] != null && graph[b] != null)
-    fun isBResolveable(graph: Map<String, GridCoordinate>): Boolean =
-        (graph[id] != null && graph[a] != null)
-    fun getACoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
-        require(isAResolveable(graph))
-        val deltaRow = graph[b]!!.row - graph[id]!!.row
-        val deltaCol = graph[b]!!.col - graph[id]!!.col
-        return GridCoordinate(graph[id]!!.row - deltaRow, graph[id]!!.col-deltaCol)
-    }
-    fun getBCoordinate(graph: Map<String, GridCoordinate>): GridCoordinate {
-        require(isBResolveable(graph))
-        val deltaRow = graph[a]!!.row - graph[id]!!.row
-        val deltaCol = graph[a]!!.col - graph[id]!!.col
-        return GridCoordinate(graph[id]!!.row - deltaRow, graph[id]!!.col-deltaCol)
-    }
 }
+
+fun gridCoordinateToString(coordinate: GridCoordinate): String =
+    "${coordinate.row},${coordinate.col}"
 
 fun lineToLocation(line: String): Location {
     val id = line.substringBefore(" ")
@@ -151,10 +103,10 @@ fun lineToLocation(line: String): Location {
     throw IllegalStateException("Bad line format - $line")
 }
 
-fun getPart1Result(idCoordinates: Map<String, GridCoordinate>): GridCoordinate? {
-    return idCoordinates["SHOVEL"]
+fun getPart1Result(matrix: Matrix): GridCoordinate {
+    return matrix.getCoordinate("SHOVEL")
 }
 
-fun getPart2Result(idCoordinates: Map<String, GridCoordinate>): GridCoordinate? {
-    return idCoordinates["X"]
+fun getPart2Result(matrix: Matrix): GridCoordinate {
+    return matrix.getCoordinate("X") // note this crashes on sample input data
 }
