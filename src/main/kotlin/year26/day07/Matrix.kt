@@ -58,7 +58,7 @@ class Matrix(
             currentRow++
         }
         
-        //backSubstitution
+        // backSubstitution
         var pivotRow = 0
         pivotIndices.forEach { pivotColumn ->
             for (row in 0..< pivotRow) {
@@ -72,6 +72,13 @@ class Matrix(
             pivotRow++
         }
         gaussPerformed = true
+        
+        // check 0 rows to ensure validity
+        for (row in grid.lastIndex downTo 0) {
+            if (grid[row].any { it != 0.0 }) break
+            require(rowResults[row] == 0.0) {"Error: Invalid state - row $row is all zeros, but row solution is non-zero - ${rowResults[row]}"}
+            require(columnResults[row] == 0.0) {"Error: Invalid state - row $row is all zeros, but column solution is non-zero - ${columnResults[row]}"}
+        }
     }
     
     /**
