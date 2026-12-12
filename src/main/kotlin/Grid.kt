@@ -23,7 +23,7 @@ class Grid<E>(
     operator fun get(coordinate: GridCoordinate): E = grid[coordinate.row][coordinate.col]
     operator fun get(rowIndex: Int, colIndex: Int): E = grid[rowIndex][colIndex]
     
-    fun set(coordinate: GridCoordinate, value: E) {
+    operator fun set(coordinate: GridCoordinate, value: E) {
         grid[coordinate.row][coordinate.col] = value
     }
 
