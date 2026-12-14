@@ -5,6 +5,7 @@ import Grid
 import GridCoordinate
 import Reader
 import java.util.*
+import kotlin.math.abs
 
 const val year: Int = 26
 const val day: Int = 10
@@ -37,7 +38,6 @@ fun main() {
     if (currentGroup.isNotEmpty()) {
         grids.add(Grid(currentGroup))
     }
-    grids.forEach { g -> println("$g\n") }
     
     printer.endSetup()
 
@@ -46,7 +46,7 @@ fun main() {
     printer.endPart1()
 
     //Do Part 2
-    val part2Result = getPart2Result()
+    val part2Result = getPart2Result(grids)
     printer.endPart2()
 
     //Display output
@@ -54,38 +54,89 @@ fun main() {
 }
 
 fun getPart1Result(grids: List<Grid<Char>>): Long =
-    grids.map { solveGrid(it) }
-        .apply { println(this) }
+    grids.map { totalRobotMoves(it) }
         .reduce(Long::times)
 
 
-fun solveGrid(grid: Grid<Char>):Long {
+fun totalRobotMoves(grid: Grid<Char>):Long {
     val startingPositions = grid.coordinates.filter { grid[it] == ROBOT }
     return startingPositions.sumOf { start ->
-        val queue = ArrayDeque<GridCoordinate>()
-        queue.add(start)
-        val visited = mutableMapOf<GridCoordinate, Long>()
-        visited[start] = 0
-        while (queue.isNotEmpty()) {
-            val node = queue.poll()
-            val cost = visited[node]!!
-            val neighbors = grid.getCardinalNeighbors(node)
-            if (neighbors.any { grid[it] == SHELTER }) {
-                println("Robot: $start - Cost: ${cost + 1}")
-                return@sumOf cost + 1
-            }
-            neighbors.filter { grid[it] == PATH }
-                .filterNot { visited.contains(it)}
-                .forEach {
-                    visited[it] = cost + 1
-                    queue.add(it)
-            }
-        }
-        throw IllegalStateException("No Shelter found")
+        return@sumOf soloRobotDistance(start, grid)
     }
-    
 }
 
-fun getPart2Result(): Int {
-    return 0
+private fun soloRobotDistance(start: GridCoordinate, grid: Grid<Char>): Long {
+    val queue = ArrayDeque<GridCoordinate>()
+    queue.add(start)
+    val visited = mutableMapOf<GridCoordinate, Long>()
+    visited[start] = 0
+    while (queue.isNotEmpty()) {
+        val node = queue.poll()
+        val cost = visited[node]!!
+        val neighbors = grid.getCardinalNeighbors(node)
+        if (neighbors.any { grid[it] == SHELTER }) {
+            return cost + 1
+        }
+        neighbors.filter { grid[it] == PATH }
+            .filterNot { visited.contains(it) }
+            .forEach {
+                visited[it] = cost + 1
+                queue.add(it)
+            }
+    }
+    throw IllegalStateException("No Shelter found")
 }
+
+fun getPart2Result(grids: MutableList<Grid<Char>>): Long =
+    grids.map { groupedRobotMoves(it) }
+        .apply {println(this)}
+        .reduce(Long::times)
+
+/**
+ * Node class for Part 2 search where robots move in sync
+ */
+data class Node(
+    val robots: List<GridCoordinate>,
+    val moves: Long = 0
+)
+
+fun groupedRobotMoves(grid: Grid<Char>): Long {
+    // assuming all robots and start positions are matching left to right
+    val startPositions = grid.coordinates.filter { grid[it] == ROBOT }.sortedBy { it.col }
+    val shelters = grid.coordinates.filter { grid[it] == SHELTER }.sortedBy { it.col }
+
+    //A Star algorithm using distance traveled + manhattan distance as weight
+    val startNode = Node(startPositions, 0)
+    val queue = PriorityQueue<Node>(compareBy { node -> costFunction(node, shelters) })
+    queue.add(startNode)
+    val bestPositionCost = mutableMapOf<List<GridCoordinate>, Long>()
+    bestPositionCost[startPositions] = 0
+    var bestAnswer = Long.MAX_VALUE
+
+    while (queue.isNotEmpty()) {
+        val node = queue.poll()
+        if (node.moves > bestPositionCost[node.robots]!!) { continue }
+        if (node.robots == shelters) return node.moves
+        CardinalDirection.entries.forEach { dir ->
+            val newRobots = node.robots.map { robot ->
+                val newCoordinate = robot.move(dir)
+                if (grid[newCoordinate] == CRYSTAL) robot else newCoordinate // if would hit a wall, don't move
+            }
+            val newNode = Node(newRobots, node.moves + 1)
+            if (bestPositionCost[newRobots] == null || bestPositionCost[newRobots]!! > node.moves + 1) {
+                bestPositionCost[newRobots] = node.moves + 1
+                queue.add(newNode)
+            }
+        }
+    }
+
+    return bestAnswer
+}
+
+fun costFunction(node: Node, shelters: List<GridCoordinate>):Long =
+    node.moves + maxManhattanDistance(node.robots, shelters)
+
+fun maxManhattanDistance(robots: List<GridCoordinate>, shelters: List<GridCoordinate>): Int =
+    List(robots.size) { i ->
+        abs(robots[i].row - shelters[i].row) + abs(robots[i].col - shelters[i].col)
+    }.max()
