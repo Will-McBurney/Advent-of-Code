@@ -5,6 +5,7 @@ import Grid
 import GridCoordinate
 import Reader
 import java.util.*
+import kotlin.math.min
 
 const val year: Int = 26
 const val day: Int = 10
@@ -65,6 +66,7 @@ private fun getMinCosts(grid: Grid<Char>): Grid<Long> {
         queue.add(shelter)
         costToShelter[shelter] = 0L
         val visited = mutableSetOf<GridCoordinate>()
+        visited.add(shelter)
         while (queue.isNotEmpty()) {
             val node = queue.poll()
             val cost = costToShelter[node]
@@ -72,7 +74,7 @@ private fun getMinCosts(grid: Grid<Char>): Grid<Long> {
                 .filterNot { grid[it] == CRYSTAL }
                 .filterNot {it in visited}
                 .forEach { neighbor ->
-                    costToShelter[neighbor] = cost + 1
+                    costToShelter[neighbor] = min(costToShelter[neighbor],cost + 1)
                     visited.add(neighbor)
                     queue.add(neighbor)
                 }
@@ -102,7 +104,8 @@ fun getPart2Result(grids: MutableList<Grid<Char>>, minCosts: List<Grid<Long>>): 
  */
 data class Node(
     val robots: List<GridCoordinate>,
-    val moves: Long = 0
+    val moves: Long,
+    val cost: Long
 )
 
 fun groupedRobotMoves(grid: Grid<Char>, minCosts: Grid<Long>): Long {
@@ -111,33 +114,31 @@ fun groupedRobotMoves(grid: Grid<Char>, minCosts: Grid<Long>): Long {
     val shelters = grid.coordinates.filter { grid[it] == SHELTER }.sortedBy { it.col }
 
     //A Star algorithm using distance traveled + manhattan distance as weight
-    val startNode = Node(startPositions, 0)
-    val queue = PriorityQueue<Node>(compareBy { node -> costFunction(node, minCosts) })
+    val startNode = Node(startPositions, 0, worstRobotCost(startPositions, minCosts))
+    val queue = PriorityQueue<Node>(compareBy<Node>{it.cost}.thenByDescending { it.component2() })
     queue.add(startNode)
     val bestPositionCost = mutableMapOf<List<GridCoordinate>, Long>()
     bestPositionCost[startPositions] = 0
 
     while (queue.isNotEmpty()) {
         val node = queue.poll()
-        if (node.moves > bestPositionCost[node.robots]!!) { continue }
+        val cost = bestPositionCost[node.robots]!!
+        if (node.moves > cost) { continue }
         if (node.robots == shelters) return node.moves
         CardinalDirection.entries.forEach { dir ->
             val newRobots = node.robots.map { robot ->
                 val newCoordinate = robot.move(dir)
                 if (grid[newCoordinate] == CRYSTAL) robot else newCoordinate // if would hit a wall, don't move
             }
-            if (bestPositionCost[newRobots] == null || bestPositionCost[newRobots]!! > node.moves + 1) {
+            if (bestPositionCost[newRobots] == null || cost > node.moves + 1) {
                 bestPositionCost[newRobots] = node.moves + 1
-                val newNode = Node(newRobots, node.moves + 1)
+                val newNode = Node(newRobots, node.moves + 1, node.moves + 1 + worstRobotCost(newRobots, minCosts))
                 queue.add(newNode)
             }
         }
     }
     return Long.MAX_VALUE
 }
-
-fun costFunction(node: Node, minCosts: Grid<Long>):Long =
-    node.moves + worstRobotCost(node.robots, minCosts)
 
 private fun worstRobotCost(robots: List<GridCoordinate>, minCosts: Grid<Long>): Long =
     robots.maxOf{ robot -> minCosts[robot] }
