@@ -2,16 +2,16 @@ class Grid<E>(
     val grid: MutableList<MutableList<E>>
 ) : Iterable<E> {
     val width: Int
+        get() = grid[0].size
+
+    val height: Int
         get() = grid.size
 
     val rowIndices: IntRange
-        get() = IntRange(0, width - 1)
-
-    val height: Int
-        get() = grid[0].size
-    
-    val colIndices: IntRange
         get() = IntRange(0, height - 1)
+
+    val colIndices: IntRange
+        get() = IntRange(0, width - 1)
     
     val coordinates: List<GridCoordinate>
         get() = rowIndices.map { rowIndex ->
@@ -28,7 +28,7 @@ class Grid<E>(
     }
 
     fun isInBounds(coordinate: GridCoordinate): Boolean {
-        return coordinate.row in 0..< width && coordinate.col in 0..< height
+        return coordinate.row in 0..< height && coordinate.col in 0..< width
     }
 
     fun getCardinalNeighbors(

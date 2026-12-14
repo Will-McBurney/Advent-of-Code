@@ -5,12 +5,10 @@ import Grid
 import GridCoordinate
 import Reader
 import java.util.*
-import kotlin.math.abs
 
 const val year: Int = 26
 const val day: Int = 10
 
-const val PATH = '.'
 const val CRYSTAL = '#'
 const val ROBOT = '@'
 const val SHELTER = 'S'
@@ -38,58 +36,65 @@ fun main() {
     if (currentGroup.isNotEmpty()) {
         grids.add(Grid(currentGroup))
     }
-    
+
+    val minCosts = grids.map { g -> getMinCosts(g) }
+
     printer.endSetup()
 
     //Do Part 1
-    val part1Result = getPart1Result(grids)
+    val part1Result = getPart1Result(grids, minCosts)
     printer.endPart1()
 
     //Do Part 2
-    val part2Result = getPart2Result(grids)
+    val part2Result = getPart2Result(grids, minCosts)
     printer.endPart2()
 
     //Display output
     printer.printResults(part1Result, part2Result)
 }
 
-fun getPart1Result(grids: List<Grid<Char>>): Long =
-    grids.map { totalRobotMoves(it) }
+private fun getMinCosts(grid: Grid<Char>): Grid<Long> {
+    val costToShelter = Grid(MutableList(grid.height) {
+        MutableList(grid.width) {
+            Long.MAX_VALUE
+        }
+    })
+    val shelters = grid.coordinates.filter { grid[it] == SHELTER }
+    shelters.forEach { shelter ->
+        val queue = ArrayDeque<GridCoordinate>()
+        queue.add(shelter)
+        costToShelter[shelter] = 0L
+        val visited = mutableSetOf<GridCoordinate>()
+        while (queue.isNotEmpty()) {
+            val node = queue.poll()
+            val cost = costToShelter[node]
+            grid.getCardinalNeighbors(node)
+                .filterNot { grid[it] == CRYSTAL }
+                .filterNot {it in visited}
+                .forEach { neighbor ->
+                    costToShelter[neighbor] = cost + 1
+                    visited.add(neighbor)
+                    queue.add(neighbor)
+                }
+        }
+    }
+    return costToShelter
+}
+
+
+fun getPart1Result(grids: List<Grid<Char>>, minCosts: List<Grid<Long>>): Long =
+    grids.mapIndexed { index, grid -> totalRobotMoves(grid, minCosts[index]) }
         .reduce(Long::times)
 
-
-fun totalRobotMoves(grid: Grid<Char>):Long {
+fun totalRobotMoves(grid: Grid<Char>, minCosts: Grid<Long>):Long {
     val startingPositions = grid.coordinates.filter { grid[it] == ROBOT }
     return startingPositions.sumOf { start ->
-        return@sumOf soloRobotDistance(start, grid)
+        minCosts[start]
     }
 }
 
-private fun soloRobotDistance(start: GridCoordinate, grid: Grid<Char>): Long {
-    val queue = ArrayDeque<GridCoordinate>()
-    queue.add(start)
-    val visited = mutableMapOf<GridCoordinate, Long>()
-    visited[start] = 0
-    while (queue.isNotEmpty()) {
-        val node = queue.poll()
-        val cost = visited[node]!!
-        val neighbors = grid.getCardinalNeighbors(node)
-        if (neighbors.any { grid[it] == SHELTER }) {
-            return cost + 1
-        }
-        neighbors.filter { grid[it] == PATH }
-            .filterNot { visited.contains(it) }
-            .forEach {
-                visited[it] = cost + 1
-                queue.add(it)
-            }
-    }
-    throw IllegalStateException("No Shelter found")
-}
-
-fun getPart2Result(grids: MutableList<Grid<Char>>): Long =
-    grids.map { groupedRobotMoves(it) }
-        .apply {println(this)}
+fun getPart2Result(grids: MutableList<Grid<Char>>, minCosts: List<Grid<Long>>): Long =
+    grids.mapIndexed { index, grid -> groupedRobotMoves(grid, minCosts[index]) }
         .reduce(Long::times)
 
 /**
@@ -100,18 +105,17 @@ data class Node(
     val moves: Long = 0
 )
 
-fun groupedRobotMoves(grid: Grid<Char>): Long {
+fun groupedRobotMoves(grid: Grid<Char>, minCosts: Grid<Long>): Long {
     // assuming all robots and start positions are matching left to right
     val startPositions = grid.coordinates.filter { grid[it] == ROBOT }.sortedBy { it.col }
     val shelters = grid.coordinates.filter { grid[it] == SHELTER }.sortedBy { it.col }
 
     //A Star algorithm using distance traveled + manhattan distance as weight
     val startNode = Node(startPositions, 0)
-    val queue = PriorityQueue<Node>(compareBy { node -> costFunction(node, shelters) })
+    val queue = PriorityQueue<Node>(compareBy { node -> costFunction(node, minCosts) })
     queue.add(startNode)
     val bestPositionCost = mutableMapOf<List<GridCoordinate>, Long>()
     bestPositionCost[startPositions] = 0
-    var bestAnswer = Long.MAX_VALUE
 
     while (queue.isNotEmpty()) {
         val node = queue.poll()
@@ -122,21 +126,19 @@ fun groupedRobotMoves(grid: Grid<Char>): Long {
                 val newCoordinate = robot.move(dir)
                 if (grid[newCoordinate] == CRYSTAL) robot else newCoordinate // if would hit a wall, don't move
             }
-            val newNode = Node(newRobots, node.moves + 1)
             if (bestPositionCost[newRobots] == null || bestPositionCost[newRobots]!! > node.moves + 1) {
                 bestPositionCost[newRobots] = node.moves + 1
+                val newNode = Node(newRobots, node.moves + 1)
                 queue.add(newNode)
             }
         }
     }
-
-    return bestAnswer
+    return Long.MAX_VALUE
 }
 
-fun costFunction(node: Node, shelters: List<GridCoordinate>):Long =
-    node.moves + maxManhattanDistance(node.robots, shelters)
+fun costFunction(node: Node, minCosts: Grid<Long>):Long =
+    node.moves + worstRobotCost(node.robots, minCosts)
 
-fun maxManhattanDistance(robots: List<GridCoordinate>, shelters: List<GridCoordinate>): Int =
-    List(robots.size) { i ->
-        abs(robots[i].row - shelters[i].row) + abs(robots[i].col - shelters[i].col)
-    }.max()
+private fun worstRobotCost(robots: List<GridCoordinate>, minCosts: Grid<Long>): Long =
+    robots.maxOf{ robot -> minCosts[robot] }
+
